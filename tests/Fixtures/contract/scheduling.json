@@ -1,0 +1,416 @@
+{
+    "moments": [
+        {
+            "text": "2026-07-01 17:30",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-07-01T15:30:00Z",
+            "offset": "+02:00"
+        },
+        {
+            "text": "2026-07-01 17:30:15",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-07-01T15:30:15Z",
+            "offset": "+02:00"
+        },
+        {
+            "text": "2026-07-01T17:30",
+            "zone": "America/New_York",
+            "utc": "2026-07-01T21:30:00Z",
+            "offset": "-04:00"
+        },
+        {
+            "text": "2026-07-01",
+            "zone": "Asia/Tokyo",
+            "utc": "2026-06-30T15:00:00Z",
+            "offset": "+09:00"
+        },
+        {
+            "text": "2026-07-01T17:30:00Z",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-07-01T17:30:00Z",
+            "offset": "+00:00"
+        },
+        {
+            "text": "2026-07-01T17:30:00+05:00",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-07-01T12:30:00Z",
+            "offset": "+05:00"
+        },
+        {
+            "text": "2026-07-01 17:30:00-03:30",
+            "zone": "UTC",
+            "utc": "2026-07-01T21:00:00Z",
+            "offset": "-03:30"
+        },
+        {
+            "text": "2026-03-29 02:30",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-03-29T01:30:00Z",
+            "offset": "+02:00"
+        },
+        {
+            "text": "2026-10-25 02:30",
+            "zone": "Europe/Bratislava",
+            "utc": "2026-10-25T01:30:00Z",
+            "offset": "+01:00"
+        },
+        {
+            "text": "2026-03-08 02:30",
+            "zone": "America/New_York",
+            "utc": "2026-03-08T07:30:00Z",
+            "offset": "-04:00"
+        },
+        {
+            "text": "2026-11-01 01:30",
+            "zone": "America/New_York",
+            "utc": "2026-11-01T05:30:00Z",
+            "offset": "-04:00"
+        },
+        {
+            "text": "2026-12-31 23:59:59",
+            "zone": "Pacific/Auckland",
+            "utc": "2026-12-31T10:59:59Z",
+            "offset": "+13:00"
+        },
+        {
+            "text": "2027-04-04 02:30",
+            "zone": "Australia/Sydney",
+            "utc": "2027-04-03T16:30:00Z",
+            "offset": "+10:00"
+        },
+        {
+            "text": "2026-10-04 02:30",
+            "zone": "Australia/Sydney",
+            "utc": "2026-10-03T16:30:00Z",
+            "offset": "+11:00"
+        },
+        {
+            "text": "2027-04-04 01:45",
+            "zone": "Australia/Lord_Howe",
+            "utc": "2027-04-03T15:15:00Z",
+            "offset": "+10:30"
+        },
+        {
+            "text": "2026-10-04 02:15",
+            "zone": "Australia/Lord_Howe",
+            "utc": "2026-10-03T15:45:00Z",
+            "offset": "+11:00"
+        },
+        {
+            "text": "2027-04-03 23:30",
+            "zone": "America/Santiago",
+            "utc": "2027-04-04T02:30:00Z",
+            "offset": "-03:00"
+        },
+        {
+            "text": "2026-09-06 00:30",
+            "zone": "America/Santiago",
+            "utc": "2026-09-06T04:30:00Z",
+            "offset": "-03:00"
+        },
+        {
+            "text": "2026-09-06",
+            "zone": "America/Santiago",
+            "utc": "2026-09-06T04:00:00Z",
+            "offset": "-03:00"
+        }
+    ],
+    "bookings": [
+        {
+            "name": "Zoned",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-07-01 15:30:00",
+            "ends_at": "2026-07-01 16:30:00",
+            "duration_minutes": 60,
+            "starts_at_local": "2026-07-01T17:30:00+02:00"
+        },
+        {
+            "name": "Now",
+            "status": "pending",
+            "timezone": "UTC",
+            "starts_at": "2026-06-15 10:00:00",
+            "ends_at": "2026-06-15 11:00:00",
+            "duration_minutes": 60,
+            "starts_at_local": "2026-06-15T10:00:00+00:00"
+        },
+        {
+            "name": "Instant",
+            "status": "pending",
+            "timezone": "UTC",
+            "starts_at": "2026-07-01 03:00:00",
+            "ends_at": "2026-07-01 04:00:00",
+            "duration_minutes": 60,
+            "starts_at_local": "2026-07-01T03:00:00+00:00"
+        },
+        {
+            "name": "Across the fold",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-10-24 23:30:00",
+            "ends_at": "2026-10-25 02:30:00",
+            "duration_minutes": 180,
+            "starts_at_local": "2026-10-25T01:30:00+02:00"
+        },
+        {
+            "name": "Across the gap",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-03-29 00:30:00",
+            "ends_at": "2026-03-29 01:30:00",
+            "duration_minutes": 60,
+            "starts_at_local": "2026-03-29T01:30:00+01:00"
+        },
+        {
+            "name": "Confirmed",
+            "status": "confirmed",
+            "timezone": "UTC",
+            "starts_at": "2026-07-01 09:00:00",
+            "ends_at": "2026-07-01 09:15:00",
+            "duration_minutes": 15,
+            "starts_at_local": "2026-07-01T09:00:00+00:00"
+        },
+        {
+            "name": "Configured zone",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-07-01 15:30:00",
+            "ends_at": "2026-07-01 16:15:00",
+            "duration_minutes": 45,
+            "starts_at_local": "2026-07-01T17:30:00+02:00"
+        },
+        {
+            "name": "Until before start",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-07-01 15:00:00",
+            "ends_at": "2026-07-01 16:00:00",
+            "duration_minutes": 60,
+            "starts_at_local": "2026-07-01T17:00:00+02:00"
+        },
+        {
+            "name": "Default duration",
+            "status": "pending",
+            "timezone": "Europe/Bratislava",
+            "starts_at": "2026-07-01 06:00:00",
+            "ends_at": "2026-07-01 07:30:00",
+            "duration_minutes": 90,
+            "starts_at_local": "2026-07-01T08:00:00+02:00"
+        }
+    ],
+    "statuses": {
+        "pending": {
+            "color": "amber",
+            "final": false,
+            "transitions": [
+                "confirmed",
+                "declined",
+                "cancelled"
+            ]
+        },
+        "confirmed": {
+            "color": "blue",
+            "final": false,
+            "transitions": [
+                "completed",
+                "cancelled",
+                "no_show"
+            ]
+        },
+        "cancelled": {
+            "color": "gray",
+            "final": true,
+            "transitions": []
+        },
+        "completed": {
+            "color": "green",
+            "final": true,
+            "transitions": []
+        },
+        "declined": {
+            "color": "red",
+            "final": true,
+            "transitions": []
+        },
+        "no_show": {
+            "color": "orange",
+            "final": true,
+            "transitions": []
+        }
+    },
+    "errors": {
+        "non_positive_duration": "An appointment must last at least one minute; 0 given.",
+        "ends_before_start": "An appointment must end after it starts; it starts at 2026-07-01T10:00:00+02:00 and ends at 2026-07-01T09:59:00+02:00.",
+        "ends_at_start": "An appointment must end after it starts; it starts at 2026-07-01T10:00:00+00:00 and ends at 2026-07-01T10:00:00+00:00.",
+        "reschedule_duration": "An appointment must last at least one minute; -5 given.",
+        "interval": "A recurrence interval must be at least 1; 0 given.",
+        "count": "A recurrence count must be at least 1; -2 given.",
+        "weekday": "A recurrence weekday must be an ISO weekday from 1 (Monday) to 7 (Sunday); 8 given.",
+        "transition": "Cannot transition appointment status from \"pending\" to \"completed\".",
+        "duplicate_in_appointment": "[user #:ada] already takes part in appointment [:appointment].",
+        "duplicate_in_new_booking": "[user #:bob] already takes part in this appointment.",
+        "participant_not_found": "[user #:bob] does not take part in appointment [:appointment].",
+        "scheduling_conflict": "The requested time conflicts with 1 existing appointment(s).",
+        "cannot_review": "The author did not attend appointment [:appointment], so it cannot be reviewed."
+    },
+    "events": [
+        {
+            "event": "AppointmentCreated",
+            "appointment": 2,
+            "status": "pending"
+        },
+        {
+            "event": "ParticipantCreated",
+            "appointment": 2,
+            "participant": "user#1",
+            "role": "organiser",
+            "trashed": false
+        },
+        {
+            "event": "ParticipantCreated",
+            "appointment": 2,
+            "participant": "user#2",
+            "role": null,
+            "trashed": false
+        },
+        {
+            "event": "AppointmentUpdated",
+            "appointment": 2,
+            "status": "confirmed"
+        },
+        {
+            "event": "AppointmentStatusChanged",
+            "appointment": 2,
+            "from": "pending",
+            "to": "confirmed"
+        },
+        {
+            "event": "AppointmentUpdated",
+            "appointment": 2,
+            "status": "confirmed"
+        },
+        {
+            "event": "AppointmentRescheduled",
+            "appointment": 2,
+            "previous_starts_at": "2026-09-01 09:00:00",
+            "starts_at": "2026-09-02 09:00:00"
+        },
+        {
+            "event": "ParticipantDeleted",
+            "appointment": 2,
+            "participant": "user#2",
+            "role": null,
+            "trashed": true
+        },
+        {
+            "event": "ParticipantUpdated",
+            "appointment": 2,
+            "participant": "user#2",
+            "role": "optional",
+            "trashed": false
+        },
+        {
+            "event": "AppointmentUpdated",
+            "appointment": 2,
+            "status": "completed"
+        },
+        {
+            "event": "AppointmentStatusChanged",
+            "appointment": 2,
+            "from": "confirmed",
+            "to": "completed"
+        },
+        {
+            "event": "AppointmentCreated",
+            "appointment": 3,
+            "status": "pending"
+        },
+        {
+            "event": "AppointmentUpdated",
+            "appointment": 3,
+            "status": "declined"
+        },
+        {
+            "event": "AppointmentStatusChanged",
+            "appointment": 3,
+            "from": "pending",
+            "to": "declined"
+        },
+        {
+            "event": "AppointmentCreated",
+            "appointment": 4,
+            "status": "pending"
+        },
+        {
+            "event": "AppointmentUpdated",
+            "appointment": 4,
+            "status": "cancelled"
+        },
+        {
+            "event": "AppointmentStatusChanged",
+            "appointment": 4,
+            "from": "pending",
+            "to": "cancelled"
+        },
+        {
+            "event": "AppointmentCreated",
+            "appointment": 5,
+            "status": "pending"
+        },
+        {
+            "event": "ParticipantCreated",
+            "appointment": 5,
+            "participant": "user#2",
+            "role": null,
+            "trashed": false
+        },
+        {
+            "event": "AppointmentCreated",
+            "appointment": 6,
+            "status": "pending"
+        },
+        {
+            "event": "ParticipantCreated",
+            "appointment": 6,
+            "participant": "user#2",
+            "role": null,
+            "trashed": false
+        }
+    ],
+    "outcomes": {
+        "approved": {
+            "status": "completed",
+            "meta": {
+                "approval_decided_by": {
+                    "type": "user",
+                    "id": "user#1"
+                }
+            }
+        },
+        "declined": {
+            "status": "declined",
+            "meta": {
+                "approval_decided_by": {
+                    "type": "user",
+                    "id": "user#2"
+                }
+            }
+        },
+        "guarded": {
+            "status": "cancelled",
+            "meta": null
+        },
+        "series": [
+            {
+                "starts_at": "2026-10-19 07:00:00",
+                "local": "2026-10-19T09:00:00+02:00",
+                "same_group": true
+            },
+            {
+                "starts_at": "2026-10-26 08:00:00",
+                "local": "2026-10-26T09:00:00+01:00",
+                "same_group": true
+            }
+        ]
+    }
+}
