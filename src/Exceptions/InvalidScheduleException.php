@@ -17,6 +17,11 @@ final class InvalidScheduleException extends AppointmentsException
         return new self(sprintf('An appointment must last at least one minute; %d given.', $minutes));
     }
 
+    public static function durationTooLong(int $minutes): self
+    {
+        return new self(sprintf('An appointment may last at most 525600 minutes; %d given.', $minutes));
+    }
+
     public static function endsBeforeStart(CarbonInterface $startsAt, CarbonInterface $endsAt): self
     {
         return new self(sprintf(

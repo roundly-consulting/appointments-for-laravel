@@ -26,7 +26,7 @@ final class AppointmentsConfig
     /**
      * Minutes in a year — the longest default duration accepted.
      */
-    private const int MAX_DURATION_MINUTES = 525_600;
+    public const int MAX_DURATION_MINUTES = 525_600;
 
     /**
      * The ceiling on the recurrence cap: past it, the cap no longer protects anything.

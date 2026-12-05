@@ -7,6 +7,7 @@ namespace RoundlyConsulting\Appointments\DataTransferObjects;
 use Carbon\CarbonImmutable;
 use RoundlyConsulting\Appointments\Enums\Status;
 use RoundlyConsulting\Appointments\Exceptions\InvalidScheduleException;
+use RoundlyConsulting\Appointments\Support\AppointmentsConfig;
 use RoundlyConsulting\Contacts\DataTransferObjects\ContactData;
 use RoundlyConsulting\Geolocation\DataTransferObjects\Coordinates;
 
@@ -40,6 +41,10 @@ final readonly class AppointmentData
     ) {
         if ($this->durationMinutes !== null && $this->durationMinutes < 1) {
             throw InvalidScheduleException::nonPositiveDuration($this->durationMinutes);
+        }
+
+        if ($this->durationMinutes !== null && $this->durationMinutes > AppointmentsConfig::MAX_DURATION_MINUTES) {
+            throw InvalidScheduleException::durationTooLong($this->durationMinutes);
         }
     }
 

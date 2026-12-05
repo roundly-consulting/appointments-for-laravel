@@ -11,6 +11,7 @@ use RoundlyConsulting\Appointments\Events\AppointmentRescheduled;
 use RoundlyConsulting\Appointments\Exceptions\InvalidScheduleException;
 use RoundlyConsulting\Appointments\Exceptions\SchedulingConflictException;
 use RoundlyConsulting\Appointments\Models\Appointment;
+use RoundlyConsulting\Appointments\Support\AppointmentsConfig;
 use RoundlyConsulting\Appointments\Support\ConflictDetector;
 use RoundlyConsulting\Appointments\Support\SchedulingLock;
 
@@ -41,6 +42,11 @@ final readonly class RescheduleAppointmentAction
         $previousStartsAt = CarbonImmutable::instance($appointment->starts_at);
 
         $startsAt = $startsAt->utc();
+
+        if ($durationMinutes !== null && $durationMinutes > AppointmentsConfig::MAX_DURATION_MINUTES) {
+            throw InvalidScheduleException::durationTooLong($durationMinutes);
+        }
+
         $minutes = $durationMinutes ?? $appointment->durationInMinutes();
 
         if ($minutes < 1) {

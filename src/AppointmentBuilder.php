@@ -16,6 +16,7 @@ use RoundlyConsulting\Appointments\Enums\ParticipantRole;
 use RoundlyConsulting\Appointments\Enums\Status;
 use RoundlyConsulting\Appointments\Exceptions\InvalidScheduleException;
 use RoundlyConsulting\Appointments\Models\Appointment;
+use RoundlyConsulting\Appointments\Support\AppointmentsConfig;
 use RoundlyConsulting\Appointments\Support\DefaultTimezone;
 use RoundlyConsulting\Approvals\DataTransferObjects\StageDefinition;
 use RoundlyConsulting\Approvals\Enums\ApprovalRule;
@@ -107,6 +108,10 @@ final class AppointmentBuilder
     {
         if ($minutes < 1) {
             throw InvalidScheduleException::nonPositiveDuration($minutes);
+        }
+
+        if ($minutes > AppointmentsConfig::MAX_DURATION_MINUTES) {
+            throw InvalidScheduleException::durationTooLong($minutes);
         }
 
         $this->durationMinutes = $minutes;
