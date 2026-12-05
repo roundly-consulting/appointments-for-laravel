@@ -23,7 +23,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['appointment_id', 'participant_type', 'participant_id']);
+            // Named: the derived name (78 characters) is over MySQL's 64-character identifier limit.
+            $table->unique(['appointment_id', 'participant_type', 'participant_id'], $table->getTable().'_participant_unique');
         });
     }
 

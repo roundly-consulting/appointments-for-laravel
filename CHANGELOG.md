@@ -6,6 +6,11 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
 
 ## Unreleased
 
+### Fixed
+
+- The participants migration now runs on MySQL: its three-column unique index has an explicit name
+  (`{table}_participant_unique`), because the derived one was over MySQL's 64-character limit.
+
 ## 2.0.0 - 2026-11-07
 
 ### Changed

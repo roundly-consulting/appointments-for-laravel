@@ -243,22 +243,22 @@
         ],
         "indexes": [
             {
-                "name": "appointment_participants_appointment_id_participant_type_participant_id_unique",
-                "columns": [
-                    "appointment_id",
-                    "participant_type",
-                    "participant_id"
-                ],
-                "unique": true,
-                "primary": false
-            },
-            {
                 "name": "appointment_participants_participant_type_participant_id_index",
                 "columns": [
                     "participant_type",
                     "participant_id"
                 ],
                 "unique": false,
+                "primary": false
+            },
+            {
+                "name": "appointment_participants_participant_unique",
+                "columns": [
+                    "appointment_id",
+                    "participant_type",
+                    "participant_id"
+                ],
+                "unique": true,
                 "primary": false
             },
             {
