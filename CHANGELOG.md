@@ -10,6 +10,9 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
 
 - The participants migration now runs on MySQL: its three-column unique index has an explicit name
   (`{table}_participant_unique`), because the derived one was over MySQL's 64-character limit.
+- Racing reschedules of one person into one slot no longer all pass on MySQL: the move locks its
+  participants before any plain read, so its conflict check no longer runs on a snapshot taken
+  before the lock wait.
 
 ## 2.0.0 - 2026-11-07
 

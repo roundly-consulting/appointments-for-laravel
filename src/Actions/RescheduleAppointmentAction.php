@@ -16,6 +16,9 @@ use RoundlyConsulting\Appointments\Support\SchedulingLock;
 
 final readonly class RescheduleAppointmentAction
 {
+    /** How many times a move restarts for a participant who joined while it was being prepared. */
+    private const int ATTEMPTS = 3;
+
     public function __construct(
         private ConflictDetector $conflicts,
         private SchedulingLock $lock,
@@ -47,28 +50,73 @@ final readonly class RescheduleAppointmentAction
         $endsAt = $startsAt->addMinutes($minutes);
         $prevent = $this->lock->preventing($preventConflicts);
 
-        // Read up front only to learn which connections need a transaction; the participants that
-        // count are re-read under the appointment's lock.
-        $participants = $prevent ? $this->participantsOf($appointment) : [];
+        // The participants are read before the transaction and locked first thing in it, ahead of
+        // any plain read: on MySQL's repeatable read the first plain read fixes the snapshot, so a
+        // conflict check whose snapshot predates the wait for a lock would miss the booking that
+        // held it. Someone who joined in between restarts the move with the new list (the last
+        // attempt locks the newcomer late rather than give up).
+        $candidates = $prevent ? $this->participantsOf($appointment) : [];
 
-        return $this->lock->transaction($participants, function () use ($appointment, $startsAt, $endsAt, $minutes, $prevent, $previousStartsAt): Appointment {
-            if ($prevent) {
-                $this->lock->appointment($appointment);
+        for ($attempt = 1; ; $attempt++) {
+            $last = $attempt === self::ATTEMPTS;
 
-                $participants = $this->participantsOf($appointment);
-                $this->lock->participants($participants);
-                $this->guardAgainstConflicts($appointment, $participants, $startsAt, $endsAt);
+            /** @var Appointment|list<Model> $outcome */
+            $outcome = $this->lock->transaction($candidates, function () use ($appointment, $startsAt, $endsAt, $minutes, $prevent, $previousStartsAt, $candidates, $last): Appointment|array {
+                if ($prevent) {
+                    $this->lock->appointment($appointment);
+                    $this->lock->participants($candidates);
+
+                    $participants = $this->participantsOf($appointment);
+                    $joined = $this->newcomers($participants, $candidates);
+
+                    if ($joined !== []) {
+                        if (! $last) {
+                            return $participants;
+                        }
+
+                        $this->lock->participants($joined);
+                    }
+
+                    $this->guardAgainstConflicts($appointment, $participants, $startsAt, $endsAt);
+                }
+
+                $appointment->starts_at = $startsAt;
+                $appointment->duration_minutes = $minutes;
+                $appointment->ends_at = $endsAt;
+                $appointment->save();
+
+                Event::dispatch(new AppointmentRescheduled($appointment, $previousStartsAt));
+
+                return $appointment;
+            });
+
+            if ($outcome instanceof Appointment) {
+                return $outcome;
             }
 
-            $appointment->starts_at = $startsAt;
-            $appointment->duration_minutes = $minutes;
-            $appointment->ends_at = $endsAt;
-            $appointment->save();
+            $candidates = $outcome;
+        }
+    }
 
-            Event::dispatch(new AppointmentRescheduled($appointment, $previousStartsAt));
+    /**
+     * The participants not among the ones locked up front.
+     *
+     * @param  list<Model>  $participants
+     * @param  list<Model>  $candidates
+     * @return list<Model>
+     */
+    private function newcomers(array $participants, array $candidates): array
+    {
+        $locked = [];
 
-            return $appointment;
-        });
+        foreach ($candidates as $candidate) {
+            $locked[$candidate->getMorphClass().'|'.$candidate->getKey()] = true;
+        }
+
+        return array_values(array_filter(
+            $participants,
+            static fn (Model $participant): bool => ! isset($locked[$participant->getMorphClass().'|'.$participant->getKey()]),
+        ));
     }
 
     /**

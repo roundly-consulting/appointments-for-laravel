@@ -9,6 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RoundlyConsulting\Appointments\Exceptions\DuplicateParticipantException;
+use RoundlyConsulting\Appointments\Exceptions\SchedulingConflictException;
 use RoundlyConsulting\Appointments\Facades\Appointments;
 use RoundlyConsulting\Appointments\Models\Appointment;
 use RoundlyConsulting\Appointments\Tests\Models\User;
@@ -142,6 +143,63 @@ it('locks the appointment, then its participants, before checking a reschedule',
 
     expect($appointmentLock)->toBeGreaterThanOrEqual(0);
     expectInOrderInsideATransaction($log, [$appointmentLock, $userLock, $conflict, $update]);
+});
+
+/*
+ * On MySQL's repeatable read the first plain (non-locking) read fixes a transaction's snapshot. A
+ * reschedule that read its participants plainly before locking them ran its conflict check on a
+ * snapshot older than the lock wait, so racing reschedules of one person into one slot all passed.
+ * Every read before the last participant lock must be a locking one.
+ */
+it('runs no plain read inside a reschedule before its participants are locked', function (): void {
+    $host = User::create();
+    $guest = User::create();
+    $appointment = Appointments::schedule('Booked')->startingAt('2026-07-01 10:00')
+        ->withParticipant($host)->withParticipant($guest)->create();
+
+    $log = bookingStatements(fn () => Appointments::for($appointment)->reschedule(CarbonImmutable::parse('2026-07-02 10:00'), preventConflicts: true));
+
+    $locks = array_keys(array_filter($log, fn (array $entry): bool => isRowLock($entry['sql'], 'users')));
+    expect($locks)->toHaveCount(2);
+
+    foreach (array_slice($log, 0, (int) max($locks), true) as $entry) {
+        if ($entry['level'] > 0 && str_starts_with($entry['sql'], 'select')) {
+            expect(str_contains($entry['sql'], 'lock-for-update') || str_contains($entry['sql'], 'for update'))
+                ->toBeTrue("a plain read ran before the participant locks: {$entry['sql']}");
+        }
+    }
+});
+
+it('restarts a reschedule for a participant who joined while it was prepared', function (): void {
+    $host = User::create();
+    $newcomer = User::create();
+    $appointment = Appointments::schedule('Booked')->startingAt('2026-07-01 10:00')->withParticipant($host)->create();
+    Appointments::schedule('Newcomer busy')->startingAt('2026-07-02 10:00')->withParticipant($newcomer)->create();
+    $joined = false;
+
+    if (DB::connection()->getDriverName() === 'sqlite') {
+        DB::connection()->setQueryGrammar(new LockRecordingGrammar(DB::connection()));
+    }
+
+    // The newcomer joins right after the move read its participants, as it takes its first lock.
+    DB::listen(function (QueryExecuted $query) use (&$joined, $appointment, $newcomer): void {
+        $sql = strtolower($query->sql);
+
+        if (! $joined && $query->connection->transactionLevel() > 0 && (str_contains($sql, 'for update') || str_contains($sql, 'lock-for-update'))) {
+            $joined = true;
+            DB::table('appointment_participants')->insert([
+                'appointment_id' => $appointment->getKey(),
+                'participant_type' => $newcomer->getMorphClass(),
+                'participant_id' => $newcomer->getKey(),
+            ]);
+        }
+    });
+
+    expect(fn () => Appointments::for($appointment)->reschedule(CarbonImmutable::parse('2026-07-02 10:00'), preventConflicts: true))
+        ->toThrow(SchedulingConflictException::class);
+
+    expect($joined)->toBeTrue()
+        ->and($appointment->fresh()?->starts_at->toDateTimeString())->toBe('2026-07-01 10:00:00');
 });
 
 it('takes no lock when conflicts are not prevented', function (): void {
