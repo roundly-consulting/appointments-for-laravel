@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use RoundlyConsulting\Appointments\Enums\Status;
 use RoundlyConsulting\Appointments\Events\AppointmentStatusChanged;
 use RoundlyConsulting\Appointments\Models\Appointment;
+use RoundlyConsulting\Appointments\Support\SchedulingLock;
 use RoundlyConsulting\Approvals\Enums\ApprovalStatus;
 use RoundlyConsulting\Approvals\Events\ApprovalRequestResolved;
 use RoundlyConsulting\Approvals\Models\ApprovalRequest;
@@ -25,6 +26,10 @@ use RoundlyConsulting\PackageToolkit\Support\Config;
  */
 final class SyncAppointmentStatusFromApproval
 {
+    public function __construct(
+        private readonly SchedulingLock $lock,
+    ) {}
+
     public function handle(ApprovalRequestResolved $event): void
     {
         $approvalRequest = $event->request;
@@ -35,9 +40,23 @@ final class SyncAppointmentStatusFromApproval
         }
 
         $target = $this->map($approvalRequest->status);
+
+        if ($target === null) {
+            return;
+        }
+
+        // Decided on the row as stored, locked: a cancel committed meanwhile must not be
+        // overwritten by a later decision.
+        $this->lock->transaction([], function () use ($subject, $approvalRequest, $target): void {
+            $this->apply($this->lock->appointment($subject), $approvalRequest, $target);
+        });
+    }
+
+    private function apply(Appointment $subject, ApprovalRequest $approvalRequest, Status $target): void
+    {
         $from = $subject->status;
 
-        if ($target === null || $from === $target) {
+        if ($from === $target) {
             return;
         }
 
