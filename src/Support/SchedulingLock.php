@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace RoundlyConsulting\Appointments\Support;
 
+use ArrayObject;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use RoundlyConsulting\Appointments\Models\Appointment;
 use RoundlyConsulting\PackageToolkit\Support\Config;
+use Throwable;
 
 /**
  * Makes "is this participant free?" and "book it" one step.
@@ -49,16 +51,39 @@ final class SchedulingLock
     public function transaction(iterable $participants, Closure $callback): mixed
     {
         $main = $this->connection();
+        /** @var ArrayObject<string, mixed> $state */
+        $state = new ArrayObject(['committed' => false, 'value' => null]);
 
-        $run = static fn (): mixed => $main->transaction($callback);
+        $run = static fn (): mixed => $main->transaction(static function () use ($main, $callback, $state): mixed {
+            // Registered first, so it runs ahead of the package's after-commit events.
+            $main->afterCommit(static function () use ($state): void {
+                $state['committed'] = true;
+            });
+
+            return $state['value'] = $callback();
+        });
 
         foreach ($this->otherConnections($main, $participants) as $other) {
             $inner = $run;
             $run = static fn (): mixed => $other->transaction($inner);
         }
 
-        /** @var TResult */
-        return $run();
+        // Work held until the commit (the package's events, a host listener) that fails after it
+        // doesn't undo the write: it is reported and the stored value returned, so a caller never
+        // retries a booking that exists (a second appointment, or a confusing conflict).
+        try {
+            /** @var TResult */
+            return $run();
+        } catch (Throwable $exception) {
+            if ($state['committed'] !== true) {
+                throw $exception;
+            }
+
+            report($exception);
+
+            /** @var TResult */
+            return $state['value'];
+        }
     }
 
     /**
