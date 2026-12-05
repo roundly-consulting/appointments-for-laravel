@@ -240,6 +240,7 @@
     },
     "errors": {
         "non_positive_duration": "An appointment must last at least one minute; 0 given.",
+        "duration_too_long": "An appointment may last at most 525600 minutes; 525601 given.",
         "ends_before_start": "An appointment must end after it starts; it starts at 2026-07-01T10:00:00+02:00 and ends at 2026-07-01T09:59:00+02:00.",
         "ends_at_start": "An appointment must end after it starts; it starts at 2026-07-01T10:00:00+00:00 and ends at 2026-07-01T10:00:00+00:00.",
         "reschedule_duration": "An appointment must last at least one minute; -5 given.",

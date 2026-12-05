@@ -288,6 +288,7 @@ it('matches the scheduling contract fixture', function (): void {
 
     $errors = [
         'non_positive_duration' => appointmentsContractError(fn () => Appointments::schedule('X')->lasting(0)),
+        'duration_too_long' => appointmentsContractError(fn () => Appointments::schedule('X')->lasting(525_601)),
         'ends_before_start' => appointmentsContractError(fn () => Appointments::schedule('X')->startingAt('2026-07-01 10:00', 'Europe/Bratislava')->until('2026-07-01 09:59')->create()),
         'ends_at_start' => appointmentsContractError(fn () => Appointments::schedule('X')->startingAt('2026-07-01T10:00:00Z')->until('2026-07-01T10:00:00Z')->create()),
         'reschedule_duration' => appointmentsContractError(fn () => Appointments::for($booked)->reschedule(CarbonImmutable::parse('2026-08-02 10:00'), -5)),
