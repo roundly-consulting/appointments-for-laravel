@@ -82,7 +82,8 @@ final class AppointmentsFake extends AppointmentManager
         ?int $durationMinutes = null,
         bool $preventConflicts = false,
     ): Appointment {
-        $previous = CarbonImmutable::instance($appointment->starts_at);
+        // The real action moves the row as stored, so its start is the previous one.
+        $previous = CarbonImmutable::instance($this->stored($appointment)->starts_at);
 
         $appointment = parent::rescheduleFor($appointment, $startsAt, $durationMinutes, $preventConflicts);
 
@@ -93,7 +94,8 @@ final class AppointmentsFake extends AppointmentManager
 
     public function transitionFor(Appointment $appointment, Status $to): Appointment
     {
-        $from = $appointment->status;
+        // The real action decides on the stored status, not the caller's copy.
+        $from = $this->stored($appointment)->status;
 
         $appointment = parent::transitionFor($appointment, $to);
 
@@ -103,6 +105,14 @@ final class AppointmentsFake extends AppointmentManager
         }
 
         return $appointment;
+    }
+
+    private function stored(Appointment $appointment): Appointment
+    {
+        /** @var Appointment|null $stored */
+        $stored = $appointment->newQueryWithoutScopes()->whereKey($appointment->getKey())->first();
+
+        return $stored ?? $appointment;
     }
 
     public function addParticipantFor(Appointment $appointment, ParticipantData $data, bool $preventConflicts = false): Participant

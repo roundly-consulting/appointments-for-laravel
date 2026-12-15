@@ -39,21 +39,12 @@ final readonly class RescheduleAppointmentAction
         ?int $durationMinutes = null,
         bool $preventConflicts = false,
     ): Appointment {
-        $previousStartsAt = CarbonImmutable::instance($appointment->starts_at);
-
         $startsAt = $startsAt->utc();
 
         if ($durationMinutes !== null && $durationMinutes > AppointmentsConfig::MAX_DURATION_MINUTES) {
             throw InvalidScheduleException::durationTooLong($durationMinutes);
         }
 
-        $minutes = $durationMinutes ?? $appointment->durationInMinutes();
-
-        if ($minutes < 1) {
-            throw InvalidScheduleException::nonPositiveDuration($minutes);
-        }
-
-        $endsAt = $startsAt->addMinutes($minutes);
         $prevent = $this->lock->preventing($preventConflicts);
 
         // The participants are read before the transaction and locked first thing in it, ahead of
@@ -67,9 +58,21 @@ final readonly class RescheduleAppointmentAction
             $last = $attempt === self::ATTEMPTS;
 
             /** @var Appointment|list<Model> $outcome */
-            $outcome = $this->lock->transaction($candidates, function () use ($appointment, $startsAt, $endsAt, $minutes, $prevent, $previousStartsAt, $candidates, $last): Appointment|array {
+            $outcome = $this->lock->transaction($candidates, function () use ($appointment, $startsAt, $durationMinutes, $prevent, $candidates, $last): Appointment|array {
+                // Decided on the row as stored, locked: a stale copy would take its previous start
+                // and kept duration from an old version, and save() would only write what differs
+                // from it.
+                $appointment->setRawAttributes($this->lock->appointment($appointment)->getAttributes(), true);
+                $previousStartsAt = CarbonImmutable::instance($appointment->starts_at);
+                $minutes = $durationMinutes ?? $appointment->durationInMinutes();
+
+                if ($minutes < 1) {
+                    throw InvalidScheduleException::nonPositiveDuration($minutes);
+                }
+
+                $endsAt = $startsAt->addMinutes($minutes);
+
                 if ($prevent) {
-                    $this->lock->appointment($appointment);
                     $this->lock->participants($candidates);
 
                     $participants = $this->participantsOf($appointment);

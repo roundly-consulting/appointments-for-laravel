@@ -13,6 +13,9 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
 - Racing reschedules of one person into one slot no longer all pass on MySQL: the move locks its
   participants before any plain read, so its conflict check no longer runs on a snapshot taken
   before the lock wait.
+- A reschedule of a stale model instance moves the row as stored: it no longer leaves the row
+  unmoved (or with the stale duration), and `AppointmentRescheduled` carries the stored previous
+  start. `AppointmentsFake` records reschedules and transitions from the stored row too.
 
 ## 2.0.0 - 2026-11-07
 
