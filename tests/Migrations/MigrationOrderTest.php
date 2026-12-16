@@ -48,7 +48,7 @@ it('sorts every ALTER after the CREATE of the table it alters', function () use 
 /**
  * P — the publish-only guards. The fleet publishes migrations timestamped rather than
  * auto-loading them; doing both runs both copies and dies on a duplicate table (bug #5, on
- * three packages). `3` pins the file count so neither check can pass over an empty or
+ * three packages). `4` pins the file count so neither check can pass over an empty or
  * relocated directory.
  */
 it('never auto-loads its migrations — the host publishes them', function (): void {
@@ -56,7 +56,7 @@ it('never auto-loads its migrations — the host publishes them', function (): v
 });
 
 it('publishes its migrations timestamp-injected into the host', function (): void {
-    expect(AppointmentsServiceProvider::class)->toPublishMigrationsTimestamped('appointments-migrations', 3);
+    expect(AppointmentsServiceProvider::class)->toPublishMigrationsTimestamped('appointments-migrations', 4);
 });
 
 /**
@@ -68,11 +68,11 @@ it('publishes its migrations timestamp-injected into the host', function (): voi
  * control asserts on the FK refusal, not on any error.) That is the check working correctly
  * against a shape it does not fit.
  *
- * `migrations: 3` pins the file count, and the runner independently fails a set that
+ * `migrations: 4` pins the file count, and the runner independently fails a set that
  * "applies cleanly" while creating no tables — an empty `up()` otherwise proves nothing.
  */
 it('applies its migrations on postgres', function () use ($migrations): void {
-    expect($migrations)->toApplyOnConnection('pgsql', migrations: 3);
+    expect($migrations)->toApplyOnConnection('pgsql', migrations: 4);
 })->skip(fn (): bool => ! test()->connectionAvailable('pgsql'), 'no postgres connection available');
 
 /**

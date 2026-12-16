@@ -1,0 +1,46 @@
+{
+    "appointments": [
+        {
+            "name": "starts_at",
+            "type": "datetime",
+            "nullable": false
+        },
+        {
+            "name": "ends_at",
+            "type": "datetime",
+            "nullable": true
+        },
+        {
+            "name": "created_at",
+            "type": "datetime",
+            "nullable": true
+        },
+        {
+            "name": "updated_at",
+            "type": "datetime",
+            "nullable": true
+        },
+        {
+            "name": "deleted_at",
+            "type": "datetime",
+            "nullable": true
+        }
+    ],
+    "appointment_participants": [
+        {
+            "name": "created_at",
+            "type": "datetime",
+            "nullable": true
+        },
+        {
+            "name": "updated_at",
+            "type": "datetime",
+            "nullable": true
+        },
+        {
+            "name": "deleted_at",
+            "type": "datetime",
+            "nullable": true
+        }
+    ]
+}

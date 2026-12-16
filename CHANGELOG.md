@@ -8,6 +8,12 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
 
 ### Fixed
 
+- Bookings past 2038-01-19 store on MySQL / MariaDB. The new migration
+  `0004_store_appointment_instants_as_datetime` turns every instant column (`starts_at`, `ends_at` and
+  both tables' `created_at`, `updated_at`, `deleted_at`) from `TIMESTAMP` into `DATETIME`, keeping the
+  stored values; PostgreSQL and SQLite are unchanged. Publish the migrations again
+  (`appointments-migrations`) and run `php artisan migrate`. CI now runs the suite on MySQL too.
+
 - The participants migration now runs on MySQL: its three-column unique index has an explicit name
   (`{table}_participant_unique`), because the derived one was over MySQL's 64-character limit.
 - Racing reschedules of one person into one slot no longer all pass on MySQL: the move locks its
