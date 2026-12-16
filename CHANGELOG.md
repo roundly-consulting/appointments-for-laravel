@@ -6,6 +6,8 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
 
 ## Unreleased
 
+## 2.1.0 - 2026-12-16
+
 ### Fixed
 
 - Bookings past 2038-01-19 store on MySQL / MariaDB. The new migration
@@ -13,7 +15,13 @@ All notable changes to `appointments-for-laravel` are documented in this file. T
   both tables' `created_at`, `updated_at`, `deleted_at`) from `TIMESTAMP` into `DATETIME`, keeping the
   stored values; PostgreSQL and SQLite are unchanged. Publish the migrations again
   (`appointments-migrations`) and run `php artisan migrate`. CI now runs the suite on MySQL too.
-
+- A duration over a year (525 600 minutes) is refused with `InvalidScheduleException` when booking or
+  rescheduling.
+- A status transition is decided on the stored row under the scheduling lock, so a stale copy (or a
+  cancel committed meanwhile) can no longer be overwritten by `confirmed`; the approvals status sync
+  does the same.
+- A listener that fails after a booking or move was committed is reported instead of thrown, so a
+  caller never retries a write that already happened.
 - The participants migration now runs on MySQL: its three-column unique index has an explicit name
   (`{table}_participant_unique`), because the derived one was over MySQL's 64-character limit.
 - Racing reschedules of one person into one slot no longer all pass on MySQL: the move locks its
